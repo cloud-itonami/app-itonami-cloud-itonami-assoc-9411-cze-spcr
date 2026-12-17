@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,267 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objIndustryRule = defineObject({
-  apiName: "IndustryRule",
-  displayName: "Industry Rule",
-  pluralDisplayName: "Industry Rules",
-  description: "A self-regulatory rule or code of conduct published by SP ČR for member enterprises.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc9411CzeSpcrSchemeEntry = defineObject({
+  apiName: "Assoc9411CzeSpcrSchemeEntry",
+  displayName: "ASSOC-9411-CZE-SPCR Scheme Entry",
+  pluralDisplayName: "ASSOC-9411-CZE-SPCR Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-9411-CZE-SPCR).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ruleId: str(),
-    ruleTitle: str(),
-    ruleCategory: str(),
-    effectiveDate: ts(),
-    isEnforced: bool(),
-    factId: str(),
-    memberId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objHistoricalMilestone = defineObject({
-  apiName: "HistoricalMilestone",
-  displayName: "Historical Milestone",
-  pluralDisplayName: "Historical Milestones",
-  description: "A sourced historical event or founding fact about SP ČR, typically drawn from Wikipedia or Wikidata.",
-  primaryKeyPropertyApiName: "milestoneId",
-  titlePropertyApiName: "milestoneId",
+export const objAssoc9411CzeSpcrConceptNode = defineObject({
+  apiName: "Assoc9411CzeSpcrConceptNode",
+  displayName: "ASSOC-9411-CZE-SPCR Concept Node",
+  pluralDisplayName: "ASSOC-9411-CZE-SPCR Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    milestoneId: str(),
-    milestoneDescription: str(),
-    eventYear: int(),
-    sourceUrl: str(),
-    isCorroborated: bool(),
-    ruleId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceFact = defineObject({
-  apiName: "ComplianceFact",
-  displayName: "Compliance Fact",
-  pluralDisplayName: "Compliance Facts",
-  description: "A machine-readable compliance assertion derived from association rules and historical context.",
-  primaryKeyPropertyApiName: "factId",
-  titlePropertyApiName: "factId",
+export const objAssoc9411CzeSpcrCrosswalkEdge = defineObject({
+  apiName: "Assoc9411CzeSpcrCrosswalkEdge",
+  displayName: "ASSOC-9411-CZE-SPCR Crosswalk Edge",
+  pluralDisplayName: "ASSOC-9411-CZE-SPCR Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-9411-CZE-SPCR concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    factId: str(),
-    factStatement: str(),
-    confidenceScore: dbl(),
-    lastVerified: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAssociationMember = defineObject({
-  apiName: "AssociationMember",
-  displayName: "Association Member",
-  pluralDisplayName: "Association Members",
-  description: "An enterprise or organization that is a member of SP ČR.",
-  primaryKeyPropertyApiName: "memberId",
-  titlePropertyApiName: "memberId",
+export const objAssoc9411CzeSpcrReceipt = defineObject({
+  apiName: "Assoc9411CzeSpcrReceipt",
+  displayName: "ASSOC-9411-CZE-SPCR Yataverse Receipt",
+  pluralDisplayName: "ASSOC-9411-CZE-SPCR Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-9411-CZE-SPCR.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    memberId: str(),
-    memberName: str(),
-    membershipTier: str(),
-    joinedDate: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCitationSource = defineObject({
-  apiName: "CitationSource",
-  displayName: "Citation Source",
-  pluralDisplayName: "Citation Sources",
-  description: "An external reference (Wikipedia, Wikidata, official site) used to corroborate catalog entries.",
-  primaryKeyPropertyApiName: "sourceId",
-  titlePropertyApiName: "sourceId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    sourceId: str(),
-    sourceUrl: str(),
-    sourceType: str(),
-    retrievedAt: ts(),
-    isPrimary: bool(),
-    milestoneId: str(),
-    factId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkRuleCoversMilestone = defineLink({
-  apiName: "ruleCoversMilestone",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objIndustryRule,
+    object: objAssoc9411CzeSpcrSchemeEntry,
     metadata: {
-      apiName: "coveredMilestones",
-      displayName: "coveredMilestones",
-      pluralDisplayName: "coveredMilestones",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHistoricalMilestone,
+    object: objAssoc9411CzeSpcrConceptNode,
     metadata: {
-      apiName: "coveringRules",
-      displayName: "coveringRules",
-      pluralDisplayName: "coveringRules",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "ruleId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkMilestoneCitesSource = defineLink({
-  apiName: "milestoneCitesSource",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objHistoricalMilestone,
+    object: objAssoc9411CzeSpcrConceptNode,
     metadata: {
-      apiName: "citedSources",
-      displayName: "citedSources",
-      pluralDisplayName: "citedSources",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCitationSource,
+    object: objAssoc9411CzeSpcrCrosswalkEdge,
     metadata: {
-      apiName: "citingMilestones",
-      displayName: "citingMilestones",
-      pluralDisplayName: "citingMilestones",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "milestoneId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkFactDerivedFromRule = defineLink({
-  apiName: "factDerivedFromRule",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objComplianceFact,
+    object: objAssoc9411CzeSpcrSchemeEntry,
     metadata: {
-      apiName: "derivedRules",
-      displayName: "derivedRules",
-      pluralDisplayName: "derivedRules",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIndustryRule,
+    object: objAssoc9411CzeSpcrReceipt,
     metadata: {
-      apiName: "derivedFacts",
-      displayName: "derivedFacts",
-      pluralDisplayName: "derivedFacts",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "factId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkMemberSubjectToRule = defineLink({
-  apiName: "memberSubjectToRule",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc9411CzeSpcrToRepositoryAnchor",
   one: {
-    object: objAssociationMember,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "subjectRules",
-      displayName: "subjectRules",
-      pluralDisplayName: "subjectRules",
+      apiName: "assoc9411CzeSpcrGovernedRecords",
+      displayName: "assoc9411CzeSpcrGovernedRecords",
+      pluralDisplayName: "assoc9411CzeSpcrGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIndustryRule,
+    object: objAssoc9411CzeSpcrSchemeEntry,
     metadata: {
-      apiName: "subjectMembers",
-      displayName: "subjectMembers",
-      pluralDisplayName: "subjectMembers",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "memberId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkFactVerifiedBySource = defineLink({
-  apiName: "factVerifiedBySource",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc9411CzeSpcrToCanonicalParent",
   one: {
-    object: objComplianceFact,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "verificationSources",
-      displayName: "verificationSources",
-      pluralDisplayName: "verificationSources",
+      apiName: "assoc9411CzeSpcrSchemeItems",
+      displayName: "assoc9411CzeSpcrSchemeItems",
+      pluralDisplayName: "assoc9411CzeSpcrSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCitationSource,
+    object: objAssoc9411CzeSpcrSchemeEntry,
     metadata: {
-      apiName: "verifiedFacts",
-      displayName: "verifiedFacts",
-      pluralDisplayName: "verifiedFacts",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "factId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionPublishIndustryRule = defineCreateObjectAction({
-  objectType: objIndustryRule,
-  apiName: "publish-industry-rule",
-  displayName: "Publish Industry Rule",
-  description: "Creates or updates an industry rule entry in the SP ČR catalog.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc9411CzeSpcrSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-9411-CZE-SPCR scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    ruleId: reqStr(),
-    ruleTitle: reqStr(),
-    ruleCategory: reqStr(),
-    effectiveDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -298,17 +363,17 @@ export const actionPublishIndustryRule = defineCreateObjectAction({
   },
 });
 
-export const actionRecordHistoricalMilestone = defineCreateObjectAction({
-  objectType: objHistoricalMilestone,
-  apiName: "record-historical-milestone",
-  displayName: "Record Historical Milestone",
-  description: "Adds a new sourced historical event to the association history.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc9411CzeSpcrConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-9411-CZE-SPCR concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    milestoneId: reqStr(),
-    milestoneDescription: reqStr(),
-    eventYear: reqInt(),
-    sourceUrl: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -317,55 +382,17 @@ export const actionRecordHistoricalMilestone = defineCreateObjectAction({
   },
 });
 
-export const actionVerifyComplianceFact = defineCreateObjectAction({
-  objectType: objComplianceFact,
-  apiName: "verify-compliance-fact",
-  displayName: "Verify Compliance Fact",
-  description: "Marks a compliance fact as verified and records the verification timestamp.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc9411CzeSpcrCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-9411-CZE-SPCR.",
   status: "active",
   parameterConfiguration: {
-    factId: reqStr(),
-    factStatement: reqStr(),
-    confidenceScore: reqDbl(),
-    lastVerified: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterAssociationMember = defineCreateObjectAction({
-  objectType: objAssociationMember,
-  apiName: "register-association-member",
-  displayName: "Register Association Member",
-  description: "Registers a new member enterprise in the SP ČR membership roster.",
-  status: "active",
-  parameterConfiguration: {
-    memberId: reqStr(),
-    memberName: reqStr(),
-    membershipTier: reqStr(),
-    joinedDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAttachCitationSource = defineCreateObjectAction({
-  objectType: objCitationSource,
-  apiName: "attach-citation-source",
-  displayName: "Attach Citation Source",
-  description: "Adds or updates an external citation source for corroboration.",
-  status: "active",
-  parameterConfiguration: {
-    sourceId: reqStr(),
-    sourceUrl: reqStr(),
-    sourceType: reqStr(),
-    retrievedAt: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

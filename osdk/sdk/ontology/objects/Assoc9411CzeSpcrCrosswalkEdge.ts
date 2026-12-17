@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HistoricalMilestone } from './HistoricalMilestone.js';
-import type { ComplianceFact } from './ComplianceFact.js';
-import type { AssociationMember } from './AssociationMember.js';
+import type { Assoc9411CzeSpcrConceptNode } from './Assoc9411CzeSpcrConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace IndustryRule {
+export namespace Assoc9411CzeSpcrCrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'effectiveDate'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
-    | 'factId'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'memberId'
-    | 'ruleCategory'
-    | 'ruleId'
-    | 'ruleTitle'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredMilestones: HistoricalMilestone.ObjectSet;
-    readonly derivedFacts: $SingleLinkAccessor<ComplianceFact>;
-    readonly subjectMembers: $SingleLinkAccessor<AssociationMember>;
+    readonly sourceConcept: $SingleLinkAccessor<Assoc9411CzeSpcrConceptNode>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +58,9 @@ export namespace IndustryRule {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -67,45 +76,39 @@ export namespace IndustryRule {
     /**
      *   property status: active
      *
-     *   display name: 'FactId'
-     */
-    readonly factId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'MappingRelation'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MemberId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly memberId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleCategory'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleCategory: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'TargetConceptCode'
      */
-    readonly ruleId: $PropType['string'];
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleTitle'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly ruleTitle: $PropType['string'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,35 +124,38 @@ export namespace IndustryRule {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<IndustryRule, IndustryRule.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<
+    Assoc9411CzeSpcrCrosswalkEdge,
+    Assoc9411CzeSpcrCrosswalkEdge.ObjectSet
+  > {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IndustryRule.Props = keyof IndustryRule.Props,
-  > = $Osdk.Instance<IndustryRule, OPTIONS, K>;
+    K extends keyof Assoc9411CzeSpcrCrosswalkEdge.Props = keyof Assoc9411CzeSpcrCrosswalkEdge.Props,
+  > = $Osdk.Instance<Assoc9411CzeSpcrCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IndustryRule.Props = keyof IndustryRule.Props,
+    K extends keyof Assoc9411CzeSpcrCrosswalkEdge.Props = keyof Assoc9411CzeSpcrCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface IndustryRule extends $ObjectTypeDefinition {
+export interface Assoc9411CzeSpcrCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'IndustryRule';
-  primaryKeyApiName: 'ruleId';
+  apiName: 'Assoc9411CzeSpcrCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: IndustryRule.ObjectSet;
-    props: IndustryRule.Props;
-    linksType: IndustryRule.Links;
-    strictProps: IndustryRule.StrictProps;
-    requiredProps: 'ruleId';
-    apiName: 'IndustryRule';
-    description: 'A self-regulatory rule or code of conduct published by SP ČR for member enterprises.';
-    displayName: 'Industry Rule';
+    objectSet: Assoc9411CzeSpcrCrosswalkEdge.ObjectSet;
+    props: Assoc9411CzeSpcrCrosswalkEdge.Props;
+    linksType: Assoc9411CzeSpcrCrosswalkEdge.Links;
+    strictProps: Assoc9411CzeSpcrCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Assoc9411CzeSpcrCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ASSOC-9411-CZE-SPCR concepts to external registries.';
+    displayName: 'ASSOC-9411-CZE-SPCR Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,20 +163,30 @@ export interface IndustryRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredMilestones: $ObjectMetadata.Link<HistoricalMilestone, true>;
-      derivedFacts: $ObjectMetadata.Link<ComplianceFact, false>;
-      subjectMembers: $ObjectMetadata.Link<AssociationMember, false>;
+      sourceConcept: $ObjectMetadata.Link<Assoc9411CzeSpcrConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ruleId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,9 +196,9 @@ export interface IndustryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
+       *   display name: 'CrosswalkEdgeId'
        */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,45 +214,39 @@ export interface IndustryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FactId'
-       */
-      factId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'MappingRelation'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemberId'
+       *   display name: 'OntologyVerificationState'
        */
-      memberId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleCategory'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'TargetConceptCode'
        */
-      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleTitle'
+       *   display name: 'TargetSchemeCode'
        */
-      ruleTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,21 +260,23 @@ export interface IndustryRule extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.IndustryRule';
+    rid: 'ri.Assoc9411CzeSpcrCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'ruleId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const IndustryRule = {
+export const Assoc9411CzeSpcrCrosswalkEdge = {
   type: 'object',
-  apiName: 'IndustryRule',
+  apiName: 'Assoc9411CzeSpcrCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ruleId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.IndustryRule',
+    rid: 'ri.Assoc9411CzeSpcrCrosswalkEdge',
   },
-} satisfies IndustryRule & { internalDoNotUseMetadata: { rid: string } } as IndustryRule;
+} satisfies Assoc9411CzeSpcrCrosswalkEdge & {
+  internalDoNotUseMetadata: { rid: string };
+} as Assoc9411CzeSpcrCrosswalkEdge;
